@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冰圓屋 Bing Yuan House | 台灣手作冰品・甜品</title>
+  <meta name="description" content="冰圓屋 Bing Yuan House — 每日現煮古早味手工配料、細緻剉冰與滑順豆花。提供中、英、日三語導覽與菜單。" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            milk: '#FAF7F2',
+            cream: '#F2ECE1',
+            sand: '#E5DDD0',
+            cocoa: '#5C4D42',
+            taupe: '#8A786B',
+            blush: '#EAE1D5'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            rounded: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    html, body {
+      background-color: #FAF7F2;
+      color: #5C4D42;
+      font-family: "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 編輯模式顯示控制 */
+    body:not(.is-editing) .edit-only {
+      display: none !important;
+    }
+
+    /* 編輯模式可點擊文字提示 */
+    body.is-editing [contenteditable="true"] {
+      outline: 1.5px dashed #C7B8A8;
+      outline-offset: 3px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, outline-color 0.15s ease;
+    }
+    body.is-editing [contenteditable="true"]:focus {
+      outline: 2px solid #8A786B;
+      background-color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 左側漢堡抽屜滑動動畫 */
+    #nav-drawer {
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #nav-drawer.drawer-open {
+      transform: translateX(0);
+    }
+
+    /* 預覽 / 正式版圖片放大提示 */
+    body:not(.is-editing) .lightbox-trigger {
+      cursor: zoom-in;
+    }
+    body:not(.is-editing) .lightbox-trigger .zoom-hint {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    body:not(.is-editing) .lightbox-trigger:hover .zoom-hint {
+      opacity: 1;
+    }
+
+    /* 正式版隱藏編輯頂部工具列 */
+    body.is-production #editor-topbar {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-milk text-cocoa antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       頂部精簡控制列 (匯出正式版 HTML 時會完全移除)
+       ========================================================= -->
+  <div id="editor-topbar" class="sticky top-0 z-50 bg-cocoa text-milk border-b border-taupe/40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側：編輯/預覽切換 & 新增圖文區塊 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          data-action="toggle-edit-mode"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-blush text-cocoa hover:bg-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+        >
+          <span id="edit-mode-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span id="edit-mode-label">編輯模式</span>
+        </button>
+
+        <button
+          type="button"
+          data-action="add-section"
+          class="edit-only px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 hover:bg-white/25 text-milk transition-all cursor-pointer"
+        >
+          ＋ 新增圖文區塊
+        </button>
+      </div>
+
+      <!-- 右側：三語切換、匯出正式版、匯出編輯檔、重設 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex items-center bg-black/20 rounded-full p-0.5 border border-white/10">
+          <button type="button" data-action="set-lang" data-lang="zh" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">中文</button>
+          <button type="button" data-action="set-lang" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">EN</button>
+          <button type="button" data-action="set-lang" data-lang="ja" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">日本語</button>
+        </div>
+
+        <button
+          type="button"
+          data-action="export-production"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-sm"
+          title="匯出移除編輯工具列的乾淨官網 HTML"
+        >
+          ⬇ 匯出正式版 HTML
+        </button>
+
+        <button
+          type="button"
+          data-action="export-editor"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 hover:bg-white/25 text-milk transition-all cursor-pointer"
+          title="備份含有您目前資料與排版的編輯檔"
+        >
+          ⬇ 匯出編輯檔 HTML
+        </button>
+
+        <button
+          type="button"
+          data-action="open-reset-modal"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/80 hover:bg-rose-500 text-white transition-all cursor-pointer"
+        >
+          重設預設
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       網頁主標頭 (漢堡選單 + 可編輯 Logo + 店名 + 三語切換)
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-milk/95 backdrop-blur-md border-b border-sand" id="site-header">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- 左側三條線漢堡按鈕 -->
+        <button
+          type="button"
+          data-action="open-drawer"
+          aria-label="開啟頁面選單"
+          class="w-10 h-10 rounded-full hover:bg-cream flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+        >
+          <span class="w-5 h-0.5 bg-cocoa rounded-full"></span>
+          <span class="w-5 h-0.5 bg-cocoa rounded-full"></span>
+          <span class="w-5 h-0.5 bg-cocoa rounded-full"></span>
+        </button>
+
+        <!-- 可編輯 Logo / 圖標 -->
+        <div
+          id="header-logo-wrap"
+          data-action="open-logo-modal"
+          class="w-10 h-10 bg-cream border border-sand flex items-center justify-center overflow-hidden shrink-0 cursor-pointer transition-transform hover:scale-105"
+          title="編輯模式下點擊更換 Logo"
+        ></div>
+
+        <!-- 店名與副標 (支援行內直接編輯) -->
+        <div class="min-w-0">
+          <div id="site-brand-name" class="font-serif font-bold text-base sm:text-lg text-cocoa leading-tight truncate"></div>
+          <div id="site-brand-sub" class="text-[11px] text-taupe leading-tight truncate"></div>
+        </div>
+      </div>
+
+      <!-- 正式版與預覽時使用的右上角三語切換 -->
+      <div class="inline-flex items-center bg-cream border border-sand rounded-full p-0.5 shrink-0">
+        <button type="button" data-action="set-lang" data-lang="zh" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">中</button>
+        <button type="button" data-action="set-lang" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">EN</button>
+        <button type="button" data-action="set-lang" data-lang="ja" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer">日</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       左側漢堡滑出選單 (#nav-drawer)
+       ========================================================= -->
+  <div id="drawer-backdrop" data-action="close-drawer" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] hidden pointer-events-none"></div>
+
+  <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-[55] w-72 max-w-[84vw] bg-milk border-r border-sand shadow-2xl flex flex-col">
+    <div class="px-5 py-4 border-b border-sand flex items-center justify-between">
+      <span class="font-serif font-bold text-base text-cocoa" id="drawer-title">頁面導覽</span>
+      <button type="button" data-action="close-drawer" aria-label="關閉選單" class="w-9 h-9 rounded-full hover:bg-cream text-cocoa flex items-center justify-center cursor-pointer">✕</button>
+    </div>
+
+    <nav id="drawer-pages-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+
+    <div class="edit-only p-3 border-t border-sand bg-cream/60">
+      <button
+        type="button"
+        data-action="add-page"
+        class="w-full py-2.5 px-4 rounded-xl bg-cocoa text-milk hover:bg-taupe text-xs font-medium transition-all cursor-pointer"
+      >
+        ＋ 新增頁面
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       主內容區 (動態渲染當前頁面區塊)
+       ========================================================= -->
+  <main id="page-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 sm:space-y-14"></main>
+
+  <!-- =========================================================
+       頁尾
+       ========================================================= -->
+  <footer class="border-t border-sand bg-cream/50 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-taupe">
+      <span id="footer-copy">© 2026 冰圓屋. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       彈窗背景遮罩
+       ========================================================= -->
+  <div id="modal-backdrop" data-action="close-modals" class="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] hidden pointer-events-none"></div>
+
+  <!-- =========================================================
+       彈窗 1：Logo / 圖標設定
+       ========================================================= -->
+  <div id="logo-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-md bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-sand pb-3">
+      <h3 class="font-serif font-bold text-base text-cocoa">店鋪 Logo / 圖標設定</h3>
+      <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full hover:bg-cream text-cocoa cursor-pointer">✕</button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block text-taupe mb-1 font-medium">顯示類型</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-action="set-logo-type" data-val="emoji" class="py-2 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer">Emoji / 文字</button>
+          <button type="button" data-action="set-logo-type" data-val="image" class="py-2 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer">圖片</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">Emoji 或文字 (例如 🍧、冰)</label>
+        <input id="logo-emoji-input" type="text" class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" placeholder="🍧" />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">圖片網址 URL</label>
+        <input id="logo-url-input" type="url" class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" placeholder="https://..." />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">或上傳圖片檔案 (Base64)</label>
+        <input id="logo-file-input" type="file" accept="image/*" class="w-full text-xs text-taupe file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-cream file:text-cocoa hover:file:bg-blush cursor-pointer" />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">外框形狀</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="set-logo-shape" data-val="circle" class="py-2 rounded-xl border border-sand bg-white hover:bg-cream cursor-pointer">圓形</button>
+          <button type="button" data-action="set-logo-shape" data-val="rounded" class="py-2 rounded-xl border border-sand bg-white hover:bg-cream cursor-pointer">圓角</button>
+          <button type="button" data-action="set-logo-shape" data-val="none" class="py-2 rounded-xl border border-sand bg-white hover:bg-cream cursor-pointer">直角</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2 border-t border-sand">
+      <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium cursor-pointer">取消</button>
+      <button type="button" data-action="save-logo" class="px-4 py-2 rounded-xl bg-cocoa text-milk text-xs font-medium cursor-pointer">儲存 Logo</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 2：圖片設定 (不裁切預設、比例、對齊、形狀、移除、放大)
+       ========================================================= -->
+  <div id="img-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-md bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-sand pb-3">
+      <h3 class="font-serif font-bold text-base text-cocoa">圖片設定與擺放方式</h3>
+      <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full hover:bg-cream text-cocoa cursor-pointer">✕</button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block text-taupe mb-1 font-medium">圖片網址 URL</label>
+        <input id="img-url-input" type="url" class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" placeholder="https://..." />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">或從裝置上傳圖片</label>
+        <input id="img-file-input" type="file" accept="image/*" class="w-full text-xs text-taupe file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-cream file:text-cocoa hover:file:bg-blush cursor-pointer" />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1.5 font-medium">快速套用冰品預設圖</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="use-preset-img" data-url="https://placehold.co/900x675/EAE1D5/5C4D42?text=Mango+Snow+Ice" class="p-1.5 rounded-xl border border-sand bg-white hover:bg-cream text-[11px] cursor-pointer">芒果雪花冰</button>
+          <button type="button" data-action="use-preset-img" data-url="https://placehold.co/900x675/DCE3D5/4F5D4A?text=Matcha+Azuki+Ice" class="p-1.5 rounded-xl border border-sand bg-white hover:bg-cream text-[11px] cursor-pointer">宇治抹茶冰</button>
+          <button type="button" data-action="use-preset-img" data-url="https://placehold.co/900x675/F0DFD5/6E5245?text=Taro+Balls+Tofu" class="p-1.5 rounded-xl border border-sand bg-white hover:bg-cream text-[11px] cursor-pointer">手工芋圓豆花</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-taupe mb-1 font-medium">顯示方式</label>
+          <select id="img-fit-select" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none">
+            <option value="contain">完整顯示不裁切 (object-contain)</option>
+            <option value="cover">填滿裁切 (object-cover)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-taupe mb-1 font-medium">顯示比例</label>
+          <select id="img-aspect-select" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none">
+            <option value="auto">依原圖比例 (auto)</option>
+            <option value="16/9">橫幅 16:9</option>
+            <option value="4/3">標準 4:3</option>
+            <option value="1/1">正方形 1:1</option>
+            <option value="3/4">直式 3:4</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-taupe mb-1 font-medium">對齊焦點</label>
+          <select id="img-pos-select" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none">
+            <option value="center">置中</option>
+            <option value="top">靠上</option>
+            <option value="bottom">靠下</option>
+            <option value="left">靠左</option>
+            <option value="right">靠右</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-taupe mb-1 font-medium">外框形狀</label>
+          <select id="img-shape-select" class="w-full px-2.5 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none">
+            <option value="lg">大圓角</option>
+            <option value="circle">圓形</option>
+            <option value="md">小圓角</option>
+            <option value="none">直角</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-sand space-y-2">
+        <button type="button" data-action="preview-lightbox-from-modal" class="w-full py-2.5 px-4 rounded-xl bg-cream hover:bg-blush text-cocoa border border-sand text-xs font-medium cursor-pointer">
+          🔍 放大檢視這張圖片
+        </button>
+
+        <div id="modal-remove-sec-img-wrap" class="hidden">
+          <button type="button" data-action="remove-section-img-from-modal" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-medium cursor-pointer">
+            🗑 移除這張圖片（改為純文字單欄版面）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2 border-t border-sand">
+      <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium cursor-pointer">取消</button>
+      <button type="button" data-action="save-img-settings" class="px-4 py-2 rounded-xl bg-cocoa text-milk text-xs font-medium cursor-pointer">套用設定</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 3：新增格子選擇視窗
+       ========================================================= -->
+  <div id="add-el-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-sm bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none">
+    <div class="flex items-center justify-between border-b border-sand pb-3">
+      <h3 class="font-serif font-bold text-base text-cocoa">新增格子類型</h3>
+      <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full hover:bg-cream text-cocoa cursor-pointer">✕</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 text-xs">
+      <button type="button" data-action="confirm-add-el" data-type="badge" class="p-3 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer text-left">🏷 小標籤</button>
+      <button type="button" data-action="confirm-add-el" data-type="heading" class="p-3 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer text-left">📝 標題</button>
+      <button type="button" data-action="confirm-add-el" data-type="text" class="p-3 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer text-left">📄 內文</button>
+      <button type="button" data-action="confirm-add-el" data-type="button" class="p-3 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer text-left">🔘 按鈕</button>
+      <button type="button" data-action="confirm-add-el" data-type="image" class="p-3 rounded-xl border border-sand bg-white hover:bg-cream font-medium cursor-pointer text-left col-span-2">🖼 圖片（預設完整顯示不裁切）</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 4：按鈕連結設定 (文字 + 連結 + 動態頁面/錨點 + 並列)
+       ========================================================= -->
+  <div id="link-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-md bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-sand pb-3">
+      <h3 class="font-serif font-bold text-base text-cocoa">設定按鈕與連結</h3>
+      <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full hover:bg-cream text-cocoa cursor-pointer">✕</button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block text-taupe mb-1 font-medium">按鈕文字（目前語言）</label>
+        <input id="link-text-input" type="text" class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" />
+      </div>
+
+      <div>
+        <label class="block text-taupe mb-1 font-medium">連結目標 (page:ID、#區塊ID 或 https://網址)</label>
+        <input id="link-href-input" type="text" class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" placeholder="page:menu 或 #sec-info 或 https://..." />
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <label class="flex items-center gap-2 text-cocoa cursor-pointer">
+          <input id="link-newtab-input" type="checkbox" class="rounded border-sand text-cocoa focus:ring-taupe" />
+          <span>開新分頁開啟</span>
+        </label>
+
+        <label class="flex items-center gap-2 text-cocoa cursor-pointer">
+          <input id="link-inline-input" type="checkbox" class="rounded border-sand text-cocoa focus:ring-taupe" />
+          <span>與相鄰按鈕並排顯示（橫向並列）</span>
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-sand">
+        <p class="text-taupe font-medium mb-1.5">快速選擇：跳轉到頁面 (page:ID)</p>
+        <div id="link-quick-pages" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="pt-2 border-t border-sand">
+        <p class="text-taupe font-medium mb-1.5">快速選擇：目前頁面區塊 (#錨點)</p>
+        <div id="link-quick-anchors" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2 border-t border-sand">
+      <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium cursor-pointer">取消</button>
+      <button type="button" data-action="save-link" class="px-4 py-2 rounded-xl bg-cocoa text-milk text-xs font-medium cursor-pointer">儲存設定</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 5：自訂區塊 #錨點 ID
+       ========================================================= -->
+  <div id="anchor-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-sm bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none">
+    <div class="flex items-center justify-between border-b border-sand pb-3">
+      <h3 class="font-serif font-bold text-base text-cocoa">自訂區塊 #錨點 ID</h3>
+      <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full hover:bg-cream text-cocoa cursor-pointer">✕</button>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <p class="text-taupe">只允許小寫英文、數字與連字號 (-)。更新後，按鈕連結指向此 ID 即可平滑捲動到此區塊。</p>
+      <div class="flex items-center gap-1.5">
+        <span class="text-cocoa font-bold text-sm">#</span>
+        <input id="anchor-id-input" type="text" class="flex-1 px-3 py-2 rounded-xl border border-sand bg-white text-cocoa focus:outline-none focus:border-taupe" placeholder="sec-summer" />
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2 border-t border-sand">
+      <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium cursor-pointer">取消</button>
+      <button type="button" data-action="save-anchor" class="px-4 py-2 rounded-xl bg-cocoa text-milk text-xs font-medium cursor-pointer">更新錨點</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       彈窗 6：重設預設確認視窗 (取代 confirm())
+       ========================================================= -->
+  <div id="reset-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[65] w-[92vw] max-w-sm bg-milk border border-sand rounded-2xl shadow-2xl p-5 space-y-4 hidden pointer-events-none">
+    <h3 class="font-serif font-bold text-base text-cocoa">重設所有編輯內容？</h3>
+    <p class="text-xs text-taupe leading-relaxed">確定要將所有頁面、菜單、圖片與排版恢復為《冰圓屋》的預設內容嗎？</p>
+    <div class="flex justify-end gap-2 pt-2 border-t border-sand">
+      <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium cursor-pointer">取消</button>
+      <button type="button" data-action="confirm-reset" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-medium cursor-pointer">確定重設</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       全螢幕圖片燈箱 (#imageLightbox)
+       ========================================================= -->
+  <div id="imageLightbox" class="fixed inset-0 z-[80] bg-black/88 backdrop-blur-sm flex flex-col hidden pointer-events-none" aria-hidden="true" role="dialog" aria-label="Image Lightbox">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 text-white/90 shrink-0">
+      <span id="lightbox-caption" class="text-xs sm:text-sm font-medium truncate pr-4"></span>
+      <button type="button" data-action="close-lightbox" aria-label="關閉放大圖片" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base cursor-pointer">✕</button>
+    </div>
+
+    <div id="lightbox-stage" data-action="close-lightbox-backdrop" class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 select-none">
+      <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[78vh] object-contain rounded-lg shadow-2xl transition-transform duration-200 origin-center" style="transform: scale(1);" />
+    </div>
+
+    <div class="px-4 py-4 flex flex-wrap items-center justify-center gap-2 shrink-0">
+      <div class="inline-flex items-center gap-1 bg-white/15 backdrop-blur rounded-full p-1 border border-white/20">
+        <button type="button" data-action="lightbox-zoom-out" class="w-9 h-9 rounded-full hover:bg-white/20 text-white text-base font-medium flex items-center justify-center cursor-pointer" title="縮小">－</button>
+        <button type="button" data-action="lightbox-zoom-reset" id="lightbox-zoom-label" class="px-3 h-9 rounded-full hover:bg-white/20 text-white text-xs font-medium flex items-center justify-center cursor-pointer min-w-[56px]">100%</button>
+        <button type="button" data-action="lightbox-zoom-in" class="w-9 h-9 rounded-full hover:bg-white/20 text-white text-base font-medium flex items-center justify-center cursor-pointer" title="放大">＋</button>
+      </div>
+      <button type="button" data-action="lightbox-download" class="px-5 h-11 rounded-full bg-milk text-cocoa hover:bg-blush text-xs sm:text-sm font-medium shadow-lg flex items-center gap-1.5 cursor-pointer">
+        <span>⬇ 下載圖片</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 輕量提示訊息 Toast -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-5 py-2.5 rounded-full bg-cocoa text-milk text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <!-- =========================================================
+       單一整合腳本 (全域事件委派 + localStorage 持久化)
+       ========================================================= -->
+  <script id="app-main-script">
+    const STORAGE_KEY = 'bingyuanwu_final_v1';
+
+    const DEFAULT_STATE = {
+      lang: 'zh',
+      activePageId: 'home',
+      brand: {
+        name: { zh: '冰圓屋', en: 'Bing Yuan House', ja: '氷圓屋' },
+        sub: { zh: '台灣手作冰品・甜品', en: 'Handmade Shaved Ice & Desserts', ja: '台湾手作りかき氷・スイーツ' },
+        logo: { type: 'emoji', emoji: '🍧', image: '', shape: 'circle' }
+      },
+      pages: [
+        {
+          id: 'home',
+          title: { zh: '首頁', en: 'Home', ja: 'ホーム' },
+          sections: [
+            {
+              id: 'sec-hero',
+              label: '主視覺 Hero',
+              layout: 'text-left',
+              align: 'left',
+              hidden: false,
+              showImage: true,
+              image: 'https://placehold.co/960x720/EAE1D5/5C4D42?text=Bing+Yuan+House+Ice',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-h1', type: 'badge', shape: 'circle', text: { zh: '每日現煮・古早味手工配料', en: 'Freshly Cooked Handmade Toppings', ja: '毎日手作り・伝統のトッピング' } },
+                { id: 'el-h2', type: 'heading', shape: 'none', text: { zh: '一碗溫潤清甜，藏著四季的日常風味。', en: 'A Bowl of Gentle Sweetness for Every Season.', ja: '四季のやさしい甘さを、一杯の氷に。' } },
+                { id: 'el-h3', type: 'text', shape: 'none', text: { zh: '在忙碌的午後，來一碗現削的細緻剉冰、滑順豆花，或冬日裡暖手的紅豆湯圓。', en: 'Enjoy finely shaved ice, silky tofu pudding, or warm red bean soup with taro balls.', ja: '忙しい午後に、きめ細かいかき氷やなめらかな豆花でひと息つきませんか。' } },
+                { id: 'el-h4', type: 'button', shape: 'circle', href: 'page:menu', openInNewTab: false, inline: true, text: { zh: '查看招牌菜單', en: 'View Menu', ja: 'メニューを見る' } },
+                { id: 'el-h5', type: 'button', shape: 'circle', href: 'page:info', openInNewTab: false, inline: true, text: { zh: '店鋪資訊', en: 'Store Info', ja: '店舗情報' } }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'menu',
+          title: { zh: '菜單', en: 'Menu', ja: 'メニュー' },
+          sections: [
+            {
+              id: 'sec-menu-header',
+              label: '菜單標題',
+              layout: 'top-img',
+              align: 'center',
+              hidden: false,
+              showImage: false,
+              image: '',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-m1', type: 'badge', shape: 'circle', text: { zh: '招牌冰品與甜湯', en: 'Signature Menu', ja: '看板メニュー' } },
+                { id: 'el-m2', type: 'heading', shape: 'none', text: { zh: '四季嚴選菜單', en: 'Seasonal Favorites', ja: '季節のおすすめ' } },
+                { id: 'el-m3', type: 'text', shape: 'none', text: { zh: '點擊任何圖片即可放大看清楚配料或下載菜單。', en: 'Tap any image to zoom in or download.', ja: '画像をタップすると拡大表示・保存できます。' } }
+              ]
+            },
+            {
+              id: 'sec-menu-1',
+              label: '招牌芒果雪花冰',
+              layout: 'img-left',
+              align: 'left',
+              hidden: false,
+              showImage: true,
+              image: 'https://placehold.co/800x600/F6E2B3/6E5245?text=Fresh+Mango+Snow+Ice+NT$160',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-mi1', type: 'heading', shape: 'none', text: { zh: '鮮芒果雪花冰 — NT$160', en: 'Fresh Mango Snow Ice — NT$160', ja: '生マンゴー雪花氷 — NT$160' } },
+                { id: 'el-mi2', type: 'text', shape: 'none', text: { zh: '當季愛文芒果鋪滿細緻牛奶雪花冰，淋上微甜煉乳。', en: 'Seasonal Aiwen mango over velvety milk snow ice with condensed milk.', ja: '旬のアップルマンゴーをミルク雪花氷にたっぷり盛り付けました。' } }
+              ]
+            },
+            {
+              id: 'sec-menu-2',
+              label: '宇治金時抹茶冰',
+              layout: 'text-left',
+              align: 'left',
+              hidden: false,
+              showImage: true,
+              image: 'https://placehold.co/800x600/DCE3D5/4F5D4A?text=Uji+Matcha+Azuki+Ice+NT$120',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-mi3', type: 'heading', shape: 'none', text: { zh: '宇治金時抹茶冰 — NT$120', en: 'Uji Matcha Azuki Ice — NT$120', ja: '宇治金時抹茶かき氷 — NT$120' } },
+                { id: 'el-mi4', type: 'text', shape: 'none', text: { zh: '微苦回甘的宇治抹茶搭配蜜紅豆與手作白玉湯圓。', en: 'Rich Uji matcha paired with sweet azuki beans and chewy rice dumplings.', ja: 'ほろ苦い宇治抹茶に小豆と手作り白玉を添えました。' } }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'info',
+          title: { zh: '店鋪資訊', en: 'Store Info', ja: '店舗情報' },
+          sections: [
+            {
+              id: 'sec-info',
+              label: '店鋪資訊',
+              layout: 'top-img',
+              align: 'center',
+              hidden: false,
+              showImage: true,
+              image: 'https://placehold.co/960x540/EAE1D5/5C4D42?text=Bing+Yuan+House+Storefront',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-i1', type: 'heading', shape: 'none', text: { zh: '冰圓屋', en: 'Bing Yuan House', ja: '氷圓屋' } },
+                { id: 'el-i2', type: 'text', shape: 'none', text: { zh: '營業時間：12:30 - 21:30（每週二公休）\n地址：高雄市苓雅區和平一路222號\n電話：0975020903', en: 'Hours: 12:30 - 21:30 (Closed Tuesdays)\nAddress: No. 222, Heping 1st Rd., Lingya Dist., Kaohsiung\nTel: 0975020903', ja: '営業時間：12:30 - 21:30（火曜定休）\n住所：高雄市苓雅区和平一路222号\n電話：0975020903' } },
+                { id: 'el-i3', type: 'button', shape: 'circle', href: 'https://maps.google.com/?q=高雄市苓雅區和平一路222號', openInNewTab: true, inline: false, text: { zh: '開啟 Google 地圖', en: 'Open Google Maps', ja: 'Google マップを開く' } },
+                { id: 'el-i4', type: 'button', shape: 'circle', href: 'https://www.instagram.com/', openInNewTab: true, inline: true, text: { zh: 'IG', en: 'IG', ja: 'IG' } },
+                { id: 'el-i5', type: 'button', shape: 'circle', href: 'https://www.facebook.com/', openInNewTab: true, inline: true, text: { zh: 'FB', en: 'FB', ja: 'FB' } }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const isProduction = Boolean(window.__PRODUCTION_MODE__);
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      if (window.__PRELOADED_STATE__) {
+        return clone(window.__PRELOADED_STATE__);
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return clone(DEFAULT_STATE);
+    }
+
+    let state = loadState();
+    let isEditing = !isProduction;
+    let activeImgTarget = null;
+    let activeLinkTarget = null;
+    let activeAnchorSecId = null;
+    let addElTargetSecId = null;
+    let tempLogoType = 'emoji';
+    let tempLogoShape = 'circle';
+    let lightboxScale = 1;
+    let lightboxCurrentUrl = '';
+    let lightboxCurrentName = 'bingyuanwu-image.jpg';
+    let toastTimer = null;
+
+    function saveState() {
+      if (isProduction) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function getShapeClass(shape, isImage) {
+      if (shape === 'circle') return isImage ? 'rounded-full aspect-square' : 'rounded-full';
+      if (shape === 'none') return 'rounded-none';
+      if (shape === 'md') return 'rounded-lg';
+      return 'rounded-2xl';
+    }
+
+    function getAspectStyle(aspect, shape) {
+      if (shape === 'circle') return 'aspect-ratio: 1 / 1;';
+      if (!aspect || aspect === 'auto') return '';
+      return 'aspect-ratio: ' + aspect + ';';
+    }
+
+    function getFitClass(fit) {
+      return fit === 'cover' ? 'object-cover' : 'object-contain';
+    }
+
+    function getPosClass(pos) {
+      if (pos === 'top') return 'object-top';
+      if (pos === 'bottom') return 'object-bottom';
+      if (pos === 'left') return 'object-left';
+      if (pos === 'right') return 'object-right';
+      return 'object-center';
+    }
+
+    function getActivePage() {
+      let page = state.pages.find(function (p) { return p.id === state.activePageId; });
+      if (!page) {
+        page = state.pages[0];
+        state.activePageId = page.id;
+      }
+      return page;
+    }
+
+    function findSection(secId) {
+      return getActivePage().sections.find(function (s) { return s.id === secId; }) || null;
+    }
+
+    function findElement(secId, elId) {
+      const sec = findSection(secId);
+      if (!sec || !Array.isArray(sec.elements)) return null;
+      return sec.elements.find(function (e) { return e.id === elId; }) || null;
+    }
+
+    function closeAllModals() {
+      ['modal-backdrop', 'logo-modal', 'img-modal', 'add-el-modal', 'link-modal', 'anchor-modal', 'reset-modal'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden', 'pointer-events-none');
+      });
+    }
+
+    function openModal(id) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      closeAllModals();
+      const backdrop = document.getElementById('modal-backdrop');
+      const modal = document.getElementById(id);
+      if (backdrop) backdrop.classList.remove('hidden', 'pointer-events-none');
+      if (modal) modal.classList.remove('hidden', 'pointer-events-none');
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('hidden', 'pointer-events-none');
+      document.getElementById('nav-drawer').classList.add('drawer-open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden', 'pointer-events-none');
+      document.getElementById('nav-drawer').classList.remove('drawer-open');
+    }
+
+    function openLightbox(url, caption) {
+      if (!url) return;
+      lightboxCurrentUrl = url;
+      lightboxCurrentName = caption ? (caption.replace(/[^\u4e00-\u9fa5a-zA-Z0-9_-]+/g, '_') + '.jpg') : 'bingyuanwu-image.jpg';
+      lightboxScale = 1;
+      const img = document.getElementById('lightbox-img');
+      img.src = url;
+      img.alt = caption || '';
+      img.style.transform = 'scale(1)';
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      document.getElementById('lightbox-zoom-label').textContent = '100%';
+      const lb = document.getElementById('imageLightbox');
+      lb.classList.remove('hidden', 'pointer-events-none');
+      lb.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('imageLightbox');
+      lb.classList.add('hidden', 'pointer-events-none');
+      lb.setAttribute('aria-hidden', 'true');
+      lightboxScale = 1;
+      document.getElementById('lightbox-img').style.transform = 'scale(1)';
+    }
+
+    function setLightboxZoom(nextScale) {
+      lightboxScale = Math.max(0.5, Math.min(3, Math.round(nextScale * 100) / 100));
+      document.getElementById('lightbox-img').style.transform = 'scale(' + lightboxScale + ')';
+      document.getElementById('lightbox-zoom-label').textContent = Math.round(lightboxScale * 100) + '%';
+    }
+
+    function downloadLightboxImage() {
+      if (!lightboxCurrentUrl) return;
+      if (lightboxCurrentUrl.startsWith('data:')) {
+        const a = document.createElement('a');
+        a.href = lightboxCurrentUrl;
+        a.download = lightboxCurrentName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('已開始下載圖片');
+        return;
+      }
+      fetch(lightboxCurrentUrl, { mode: 'cors' })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.blob(); })
+        .then(function (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = lightboxCurrentName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('已開始下載圖片');
+        })
+        .catch(function () {
+          window.open(lightboxCurrentUrl, '_blank', 'noopener,noreferrer');
+          showToast('已在新分頁開啟原圖，可長按或右鍵儲存');
+        });
+    }
+
+    function renderHeader() {
+      const lang = state.lang;
+      document.body.classList.toggle('is-editing', isEditing && !isProduction);
+      document.body.classList.toggle('is-production', isProduction);
+
+      const dot = document.getElementById('edit-mode-dot');
+      const label = document.getElementById('edit-mode-label');
+      if (dot && label) {
+        dot.className = isEditing ? 'w-2 h-2 rounded-full bg-emerald-600' : 'w-2 h-2 rounded-full bg-taupe';
+        label.textContent = isEditing ? '編輯模式' : '預覽模式';
+      }
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-lang') === lang;
+        if (btn.closest('#editor-topbar')) {
+          btn.className = 'lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ' +
+            (active ? 'bg-blush text-cocoa shadow-sm' : 'text-milk/80 hover:text-white');
+        } else {
+          btn.className = 'lang-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ' +
+            (active ? 'bg-cocoa text-milk shadow-sm' : 'text-taupe hover:text-cocoa');
+        }
+      });
+
+      const logoWrap = document.getElementById('header-logo-wrap');
+      const logo = state.brand.logo;
+      const shapeCls = logo.shape === 'circle' ? 'rounded-full' : (logo.shape === 'none' ? 'rounded-none' : 'rounded-xl');
+      logoWrap.className = 'w-10 h-10 bg-cream border border-sand flex items-center justify-center overflow-hidden shrink-0 cursor-pointer transition-transform hover:scale-105 ' + shapeCls;
+      if (logo.type === 'image' && logo.image) {
+        logoWrap.innerHTML = '<img src="' + escapeHtml(logo.image) + '" alt="Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\'🍧\'" />';
+      } else {
+        logoWrap.innerHTML = '<span class="text-lg leading-none select-none">' + escapeHtml(logo.emoji || '🍧') + '</span>';
+      }
+
+      const nameEl = document.getElementById('site-brand-name');
+      const subEl = document.getElementById('site-brand-sub');
+      nameEl.textContent = state.brand.name[lang] || '';
+      nameEl.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+      nameEl.setAttribute('data-edit-field', 'brand-name');
+      subEl.textContent = state.brand.sub[lang] || '';
+      subEl.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+      subEl.setAttribute('data-edit-field', 'brand-sub');
+
+      document.getElementById('footer-copy').textContent = '© 2026 ' + (state.brand.name[lang] || '冰圓屋') + '. All rights reserved.';
+    }
+
+    function renderDrawer() {
+      const lang = state.lang;
+      const titleEl = document.getElementById('drawer-title');
+      if (titleEl) {
+        titleEl.textContent = lang === 'en' ? 'Navigation' : (lang === 'ja' ? 'ページ案内' : '頁面導覽');
+      }
+      const list = document.getElementById('drawer-pages-list');
+      list.innerHTML = state.pages.map(function (p, idx) {
+        const isActive = p.id === state.activePageId;
+        const canDelete = state.pages.length > 1;
+        return (
+          '<div class="flex items-center gap-1 rounded-xl p-1 transition-all ' + (isActive ? 'bg-blush/90' : 'hover:bg-cream') + '">' +
+            '<button type="button" data-action="switch-page" data-page-id="' + escapeHtml(p.id) + '" class="flex-1 text-left px-3 py-2 rounded-lg text-sm font-medium cursor-pointer truncate ' + (isActive ? 'text-cocoa font-bold' : 'text-taupe') + '">' +
+              escapeHtml(p.title[lang] || p.title.zh || 'Untitled') +
+            '</button>' +
+            '<div class="edit-only flex items-center gap-0.5 shrink-0">' +
+              (idx > 0 ? '<button type="button" data-action="move-page" data-dir="-1" data-page-id="' + escapeHtml(p.id) + '" class="w-7 h-7 rounded-lg hover:bg-white text-taupe text-xs cursor-pointer" title="上移頁面">↑</button>' : '') +
+              (idx < state.pages.length - 1 ? '<button type="button" data-action="move-page" data-dir="1" data-page-id="' + escapeHtml(p.id) + '" class="w-7 h-7 rounded-lg hover:bg-white text-taupe text-xs cursor-pointer" title="下移頁面">↓</button>' : '') +
+              '<button type="button" data-action="rename-page" data-page-id="' + escapeHtml(p.id) + '" class="w-7 h-7 rounded-lg hover:bg-white text-taupe text-xs cursor-pointer" title="改名">✎</button>' +
+              '<button type="button" data-action="delete-page" data-page-id="' + escapeHtml(p.id) + '" ' + (canDelete ? '' : 'disabled') + ' class="w-7 h-7 rounded-lg text-xs ' + (canDelete ? 'hover:bg-rose-100 text-rose-500 cursor-pointer' : 'text-taupe/30 cursor-not-allowed') + '" title="刪除頁面">✕</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderElement(sec, el, idx, total) {
+      const lang = state.lang;
+      const editableAttr = isEditing ? 'contenteditable="true" data-edit-field="element-text" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '"' : '';
+      const shape = el.shape || (el.type === 'badge' || el.type === 'button' ? 'circle' : 'none');
+      const shapeCls = getShapeClass(shape, el.type === 'image');
+
+      let bodyHtml = '';
+      if (el.type === 'badge') {
+        bodyHtml = '<span ' + editableAttr + ' class="inline-block px-3.5 py-1 bg-cream border border-sand text-taupe text-xs font-medium ' + shapeCls + '">' + escapeHtml(el.text[lang] || '') + '</span>';
+      } else if (el.type === 'heading') {
+        bodyHtml = '<h2 ' + editableAttr + ' class="font-serif font-bold text-2xl sm:text-3xl text-cocoa leading-snug tracking-tight">' + escapeHtml(el.text[lang] || '') + '</h2>';
+      } else if (el.type === 'text') {
+        bodyHtml = '<p ' + editableAttr + ' class="text-sm sm:text-base text-taupe leading-relaxed whitespace-pre-line">' + escapeHtml(el.text[lang] || '') + '</p>';
+      } else if (el.type === 'button') {
+        const href = el.href || '#';
+        const btnCls = 'inline-flex items-center justify-center px-6 py-2.5 bg-cocoa hover:bg-taupe text-milk text-sm font-medium shadow-sm transition-all cursor-pointer ' + shapeCls;
+        if (isEditing) {
+          bodyHtml = '<span ' + editableAttr + ' class="' + btnCls + '">' + escapeHtml(el.text[lang] || '') + '</span>';
+        } else {
+          bodyHtml = '<button type="button" data-action="navigate-btn" data-href="' + escapeHtml(href) + '" data-newtab="' + (el.openInNewTab ? '1' : '0') + '" class="' + btnCls + '">' + escapeHtml(el.text[lang] || '') + '</button>';
+        }
+      } else if (el.type === 'image') {
+        const fitCls = getFitClass(el.imgFit || 'contain');
+        const posCls = getPosClass(el.imgPos || 'center');
+        const aspectStyle = getAspectStyle(el.imgAspect || 'auto', shape);
+        const hCls = (el.imgAspect && el.imgAspect !== 'auto') || shape === 'circle' ? 'h-full' : 'h-auto';
+        const imgUrl = el.image || 'https://placehold.co/800x600/EAE1D5/5C4D42?text=Image';
+        bodyHtml =
+          '<div class="relative bg-white border border-sand shadow-sm p-1.5 w-full ' + (shape === 'circle' ? 'rounded-full max-w-[300px] mx-auto' : shapeCls) + '">' +
+            '<div class="lightbox-trigger relative overflow-hidden bg-cream/40 flex items-center justify-center ' + shapeCls + '" style="' + aspectStyle + '" data-lightbox-src="' + escapeHtml(imgUrl) + '" data-lightbox-caption="' + escapeHtml(sec.label || sec.id) + '">' +
+              '<img src="' + escapeHtml(imgUrl) + '" alt="" class="w-full ' + hCls + ' ' + fitCls + ' ' + posCls + '" onerror="this.src=\'https://placehold.co/800x600/EAE1D5/5C4D42?text=Image\'" />' +
+              '<div class="zoom-hint absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/50 text-white text-xs flex items-center justify-center pointer-events-none">🔍</div>' +
+              '<div class="edit-only absolute bottom-2 right-2">' +
+                '<button type="button" data-action="open-img-modal" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-3 py-1.5 rounded-full bg-white/95 text-cocoa text-xs font-medium shadow hover:bg-blush cursor-pointer">📷 設定圖片</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      const controlsHtml =
+        '<div class="edit-only flex flex-wrap items-center gap-1 mb-1 text-[10px] text-taupe">' +
+          (idx > 0 ? '<button type="button" data-action="move-el" data-dir="-1" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-1.5 py-0.5 rounded bg-cream border border-sand hover:bg-blush cursor-pointer">↑</button>' : '') +
+          (idx < total - 1 ? '<button type="button" data-action="move-el" data-dir="1" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-1.5 py-0.5 rounded bg-cream border border-sand hover:bg-blush cursor-pointer">↓</button>' : '') +
+          (el.type === 'button' ? '<button type="button" data-action="open-link-modal" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-2 py-0.5 rounded bg-white border border-sand text-cocoa hover:bg-blush cursor-pointer font-medium">🔗 連結</button>' : '') +
+          (el.type === 'button' ? '<button type="button" data-action="toggle-btn-inline" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-2 py-0.5 rounded border cursor-pointer font-medium ' + (el.inline ? 'bg-cocoa text-milk border-cocoa' : 'bg-white border-sand text-taupe hover:bg-cream') + '">並列</button>' : '') +
+          '<button type="button" data-action="cycle-el-shape" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-2 py-0.5 rounded bg-white border border-sand hover:bg-cream cursor-pointer">' + escapeHtml(shape === 'circle' ? '圓形' : shape === 'none' ? '直角' : shape === 'md' ? '小圓角' : '大圓角') + '</button>' +
+          '<button type="button" data-action="delete-el" data-sec-id="' + escapeHtml(sec.id) + '" data-el-id="' + escapeHtml(el.id) + '" class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>' +
+        '</div>';
+
+      return '<div class="relative">' + controlsHtml + bodyHtml + '</div>';
+    }
+
+    function renderSection(sec, idx, total) {
+      if (sec.hidden && !isEditing) return '';
+
+      const alignCls = sec.align === 'center' ? 'text-center items-center' : (sec.align === 'right' ? 'text-right items-end' : 'text-left items-start');
+      const rowJustifyCls = sec.align === 'center' ? 'justify-center' : (sec.align === 'right' ? 'justify-end' : 'justify-start');
+
+      // 連續 inline: true 的按鈕自動橫向並列群組化
+      const els = sec.elements || [];
+      let elementsHtml = '';
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        if (el.type === 'button' && el.inline) {
+          let groupHtml = renderElement(sec, el, i, els.length);
+          while (i + 1 < els.length && els[i + 1].type === 'button' && els[i + 1].inline) {
+            i++;
+            groupHtml += renderElement(sec, els[i], i, els.length);
+          }
+          elementsHtml += '<div class="flex flex-wrap items-center gap-3 w-full ' + rowJustifyCls + '">' + groupHtml + '</div>';
+        } else {
+          elementsHtml += renderElement(sec, el, i, els.length);
+        }
+      }
+
+      const addElBtn =
+        '<div class="edit-only pt-2 w-full">' +
+          '<button type="button" data-action="open-add-el" data-sec-id="' + escapeHtml(sec.id) + '" class="w-full py-2 px-4 rounded-xl border-2 border-dashed border-sand hover:border-taupe hover:bg-cream/60 text-taupe text-xs font-medium transition-all cursor-pointer">＋ 新增格子</button>' +
+        '</div>';
+
+      const textCol = '<div class="flex flex-col gap-4 w-full ' + alignCls + '">' + elementsHtml + addElBtn + '</div>';
+
+      let imgCol = '';
+      if (sec.showImage && sec.image) {
+        const shape = sec.imgShape || 'lg';
+        const shapeCls = getShapeClass(shape, true);
+        const fitCls = getFitClass(sec.imgFit || 'contain');
+        const posCls = getPosClass(sec.imgPos || 'center');
+        const aspectStyle = getAspectStyle(sec.imgAspect || 'auto', shape);
+        const hCls = (sec.imgAspect && sec.imgAspect !== 'auto') || shape === 'circle' ? 'h-full' : 'h-auto';
+
+        imgCol =
+          '<div class="w-full">' +
+            '<div class="relative bg-white border border-sand shadow-sm p-2 ' + (shape === 'circle' ? 'rounded-full max-w-[360px] mx-auto' : shapeCls) + '">' +
+              '<div class="lightbox-trigger relative overflow-hidden bg-cream/40 flex items-center justify-center ' + shapeCls + '" style="' + aspectStyle + '" data-lightbox-src="' + escapeHtml(sec.image) + '" data-lightbox-caption="' + escapeHtml(sec.label || sec.id) + '">' +
+                '<img src="' + escapeHtml(sec.image) + '" alt="" class="w-full ' + hCls + ' ' + fitCls + ' ' + posCls + '" onerror="this.src=\'https://placehold.co/960x720/EAE1D5/5C4D42?text=Image\'" />' +
+                '<div class="zoom-hint absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/50 text-white text-sm flex items-center justify-center pointer-events-none">🔍</div>' +
+                '<div class="edit-only absolute bottom-3 right-3 flex flex-wrap justify-end gap-1.5">' +
+                  '<button type="button" data-action="open-img-modal" data-sec-id="' + escapeHtml(sec.id) + '" class="px-3 py-1.5 rounded-full bg-white/95 text-cocoa text-xs font-medium shadow hover:bg-blush cursor-pointer">📷 設定圖片</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      let layoutHtml = '';
+      if (!sec.showImage || !sec.image) {
+        layoutHtml = '<div class="max-w-3xl mx-auto">' + textCol + '</div>';
+      } else if (sec.layout === 'full-bg') {
+        layoutHtml =
+          '<div class="relative rounded-3xl overflow-hidden border border-sand shadow-sm min-h-[320px] flex items-center justify-center p-6 sm:p-10">' +
+            '<img src="' + escapeHtml(sec.image) + '" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" />' +
+            '<div class="relative z-10 w-full max-w-2xl bg-milk/88 backdrop-blur-sm rounded-2xl p-6 border border-sand shadow-sm">' + textCol + '</div>' +
+            '<div class="edit-only absolute bottom-3 right-3 z-20">' +
+              '<button type="button" data-action="open-img-modal" data-sec-id="' + escapeHtml(sec.id) + '" class="px-3 py-1.5 rounded-full bg-white/95 text-cocoa text-xs font-medium shadow cursor-pointer">📷 設定圖片</button>' +
+            '</div>' +
+          '</div>';
+      } else if (sec.layout === 'top-img') {
+        layoutHtml = '<div class="flex flex-col gap-6">' + imgCol + textCol + '</div>';
+      } else if (sec.layout === 'img-left') {
+        layoutHtml = '<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">' + imgCol + textCol + '</div>';
+      } else {
+        layoutHtml = '<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">' + textCol + imgCol + '</div>';
+      }
+
+      const toolbar =
+        '<div class="edit-only mb-4 flex flex-wrap items-center justify-between gap-2 bg-cream/95 border border-sand rounded-2xl px-3 py-2 text-[11px]">' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<span class="font-medium text-cocoa px-1">' + escapeHtml(sec.label || '區塊') + '</span>' +
+            '<button type="button" data-action="open-anchor-modal" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand text-cocoa font-mono hover:bg-blush cursor-pointer">#' + escapeHtml(sec.id) + '</button>' +
+            (idx > 0 ? '<button type="button" data-action="move-section" data-dir="-1" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand hover:bg-blush cursor-pointer">↑</button>' : '') +
+            (idx < total - 1 ? '<button type="button" data-action="move-section" data-dir="1" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand hover:bg-blush cursor-pointer">↓</button>' : '') +
+            '<select data-action="change-layout" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand text-cocoa cursor-pointer">' +
+              '<option value="text-left"' + (sec.layout === 'text-left' ? ' selected' : '') + '>文左圖右</option>' +
+              '<option value="img-left"' + (sec.layout === 'img-left' ? ' selected' : '') + '>圖左文右</option>' +
+              '<option value="top-img"' + (sec.layout === 'top-img' ? ' selected' : '') + '>上圖下文</option>' +
+              '<option value="full-bg"' + (sec.layout === 'full-bg' ? ' selected' : '') + '>滿版背景</option>' +
+            '</select>' +
+            '<select data-action="change-align" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand text-cocoa cursor-pointer">' +
+              '<option value="left"' + (sec.align === 'left' ? ' selected' : '') + '>置左</option>' +
+              '<option value="center"' + (sec.align === 'center' ? ' selected' : '') + '>置中</option>' +
+              '<option value="right"' + (sec.align === 'right' ? ' selected' : '') + '>置右</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<button type="button" data-action="toggle-section-hidden" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2 py-1 rounded-lg bg-white border border-sand text-cocoa hover:bg-blush cursor-pointer">' + (sec.hidden ? '顯示區塊' : '隱藏') + '</button>' +
+            (!sec.showImage || !sec.image ? '<button type="button" data-action="restore-section-img" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2.5 py-1 rounded-lg bg-white border border-sand text-cocoa hover:bg-blush cursor-pointer">＋ 加回圖片</button>' : '') +
+            '<button type="button" data-action="delete-section" data-sec-id="' + escapeHtml(sec.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 cursor-pointer">刪除</button>' +
+          '</div>' +
+        '</div>';
+
+      return (
+        '<section id="' + escapeHtml(sec.id) + '" class="scroll-mt-24 transition-opacity ' + (sec.hidden && isEditing ? 'opacity-50 ' : '') + (isEditing ? 'p-4 sm:p-6 rounded-3xl border border-dashed border-sand bg-white/40' : '') + '">' +
+          toolbar +
+          layoutHtml +
+        '</section>'
+      );
+    }
+
+    function renderPage() {
+      const container = document.getElementById('page-content');
+      const page = getActivePage();
+      if (!page.sections || page.sections.length === 0) {
+        container.innerHTML =
+          '<div class="text-center py-16 text-taupe space-y-3">' +
+            '<p class="text-sm">這個頁面目前還沒有內容區塊。</p>' +
+            '<button type="button" data-action="add-section" class="edit-only px-4 py-2 rounded-full bg-cocoa text-milk text-xs font-medium cursor-pointer">＋ 新增圖文區塊</button>' +
+          '</div>';
+        return;
+      }
+      container.innerHTML = page.sections.map(function (s, i) {
+        return renderSection(s, i, page.sections.length);
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderDrawer();
+      renderPage();
+    }
+
+    function exportHtml(isProdExport) {
+      closeAllModals();
+      closeDrawer();
+      closeLightbox();
+
+      const snapshot = clone(state);
+      const docClone = document.documentElement.cloneNode(true);
+      const bodyClone = docClone.querySelector('body');
+
+      if (bodyClone) {
+        bodyClone.classList.remove('is-editing');
+        if (isProdExport) {
+          bodyClone.classList.add('is-production');
+          const topbar = docClone.querySelector('#editor-topbar');
+          if (topbar) topbar.remove();
+        }
+      }
+
+      ['#drawer-backdrop', '#modal-backdrop', '#logo-modal', '#img-modal', '#add-el-modal', '#link-modal', '#anchor-modal', '#reset-modal', '#imageLightbox'].forEach(function (sel) {
+        const el = docClone.querySelector(sel);
+        if (el) el.classList.add('hidden', 'pointer-events-none');
+      });
+
+      const oldInject = docClone.querySelector('#injected-state-script');
+      if (oldInject) oldInject.remove();
+
+      const inject = document.createElement('script');
+      inject.id = 'injected-state-script';
+      inject.textContent =
+        'window.__PRELOADED_STATE__ = ' + JSON.stringify(snapshot).replace(/<\//g, '<\\/') + ';\n' +
+        'window.__PRODUCTION_MODE__ = ' + (isProdExport ? 'true' : 'false') + ';';
+
+      const mainScript = docClone.querySelector('#app-main-script');
+      if (mainScript && mainScript.parentNode) {
+        mainScript.parentNode.insertBefore(inject, mainScript);
+      }
+
+      const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isProdExport ? 'index.html' : 'bingyuanwu-editor.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(isProdExport ? '已匯出正式版 index.html（已移除編輯工具）' : '已匯出編輯檔 HTML');
+    }
+
+    function openLogoModal() {
+      if (!isEditing) return;
+      tempLogoType = state.brand.logo.type || 'emoji';
+      tempLogoShape = state.brand.logo.shape || 'circle';
+      document.getElementById('logo-emoji-input').value = state.brand.logo.emoji || '🍧';
+      document.getElementById('logo-url-input').value = state.brand.logo.image || '';
+      openModal('logo-modal');
+    }
+
+    function openImgModal(secId, elId) {
+      const sec = findSection(secId);
+      if (!sec) return;
+      activeImgTarget = { secId: secId, elId: elId || null };
+      const obj = elId ? findElement(secId, elId) : sec;
+      if (!obj) return;
+
+      document.getElementById('img-url-input').value = obj.image || '';
+      document.getElementById('img-fit-select').value = obj.imgFit || 'contain';
+      document.getElementById('img-aspect-select').value = obj.imgAspect || 'auto';
+      document.getElementById('img-pos-select').value = obj.imgPos || 'center';
+      document.getElementById('img-shape-select').value = obj.imgShape || obj.shape || 'lg';
+
+      const removeWrap = document.getElementById('modal-remove-sec-img-wrap');
+      if (elId) removeWrap.classList.add('hidden');
+      else removeWrap.classList.remove('hidden');
+      openModal('img-modal');
+    }
+
+    function openLinkModal(secId, elId) {
+      const el = findElement(secId, elId);
+      if (!el) return;
+      activeLinkTarget = { secId: secId, elId: elId };
+      document.getElementById('link-text-input').value = el.text[state.lang] || '';
+      document.getElementById('link-href-input').value = el.href || '';
+      document.getElementById('link-newtab-input').checked = Boolean(el.openInNewTab);
+      document.getElementById('link-inline-input').checked = Boolean(el.inline);
+
+      document.getElementById('link-quick-pages').innerHTML = state.pages.map(function (p) {
+        return '<button type="button" data-action="pick-link-value" data-val="page:' + escapeHtml(p.id) + '" data-newtab="0" class="px-2.5 py-1 rounded-full bg-cream border border-sand text-cocoa hover:bg-blush cursor-pointer">' + escapeHtml(p.title[state.lang] || p.id) + '</button>';
+      }).join('');
+
+      document.getElementById('link-quick-anchors').innerHTML = getActivePage().sections.map(function (s) {
+        return '<button type="button" data-action="pick-link-value" data-val="#' + escapeHtml(s.id) + '" data-newtab="0" class="px-2.5 py-1 rounded-full bg-white border border-sand text-taupe font-mono hover:bg-cream cursor-pointer">#' + escapeHtml(s.id) + '</button>';
+      }).join('');
+
+      openModal('link-modal');
+    }
+
+    /* =========================================================
+       全域事件委派
+       ========================================================= */
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) {
+        if (!isEditing) {
+          const lbTrigger = e.target.closest('.lightbox-trigger[data-lightbox-src]');
+          if (lbTrigger) {
+            e.preventDefault();
+            openLightbox(lbTrigger.getAttribute('data-lightbox-src'), lbTrigger.getAttribute('data-lightbox-caption'));
+          }
+        }
+        return;
+      }
+
+      const action = btn.getAttribute('data-action');
+      if (action === 'change-layout' || action === 'change-align') return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (action === 'toggle-edit-mode') {
+        isEditing = !isEditing;
+        renderAll();
+      } else if (action === 'set-lang') {
+        state.lang = btn.getAttribute('data-lang') || 'zh';
+        saveState();
+        renderAll();
+      } else if (action === 'open-drawer') {
+        openDrawer();
+      } else if (action === 'close-drawer') {
+        closeDrawer();
+      } else if (action === 'close-modals') {
+        closeAllModals();
+      } else if (action === 'switch-page') {
+        state.activePageId = btn.getAttribute('data-page-id');
+        saveState();
+        closeDrawer();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'add-page') {
+        const name = '新頁面 ' + (state.pages.length + 1);
+        const newId = 'page-' + Date.now().toString(36);
+        state.pages.push({
+          id: newId,
+          title: { zh: name, en: name, ja: name },
+          sections: [
+            {
+              id: 'sec-' + Date.now().toString(36),
+              label: name,
+              layout: 'text-left',
+              align: 'left',
+              hidden: false,
+              showImage: true,
+              image: 'https://placehold.co/900x675/EAE1D5/5C4D42?text=New+Page',
+              imgFit: 'contain',
+              imgAspect: 'auto',
+              imgPos: 'center',
+              imgShape: 'lg',
+              elements: [
+                { id: 'el-h-' + Date.now().toString(36), type: 'heading', shape: 'none', text: { zh: name, en: name, ja: name } },
+                { id: 'el-t-' + Date.now().toString(36), type: 'text', shape: 'none', text: { zh: '直接點擊文字修改內容。', en: 'Click text to edit.', ja: 'ここをクリックして編集。' } }
+              ]
+            }
+          ]
+        });
+        state.activePageId = newId;
+        saveState();
+        renderAll();
+        showToast('已新增頁面，可點 ✎ 改名');
+      } else if (action === 'move-page') {
+        const pId = btn.getAttribute('data-page-id');
+        const dir = parseInt(btn.getAttribute('data-dir'), 10);
+        const i = state.pages.findIndex(function (x) { return x.id === pId; });
+        const j = i + dir;
+        if (i >= 0 && j >= 0 && j < state.pages.length) {
+          const tmp = state.pages[i];
+          state.pages[i] = state.pages[j];
+          state.pages[j] = tmp;
+          saveState();
+          renderDrawer();
+          showToast('已調整頁面順序');
+        }
+      } else if (action === 'rename-page') {
+        const pId = btn.getAttribute('data-page-id');
+        const p = state.pages.find(function (x) { return x.id === pId; });
+        if (!p) return;
+        const next = prompt('修改頁面名稱（目前語言）：', p.title[state.lang] || '');
+        if (!next || !next.trim()) return;
+        p.title[state.lang] = next.trim();
+        saveState();
+        renderDrawer();
+      } else if (action === 'delete-page') {
+        if (state.pages.length <= 1) return;
+        const pId = btn.getAttribute('data-page-id');
+        state.pages = state.pages.filter(function (x) { return x.id !== pId; });
+        if (state.activePageId === pId) state.activePageId = state.pages[0].id;
+        saveState();
+        renderAll();
+        showToast('已刪除頁面');
+      } else if (action === 'open-logo-modal') {
+        openLogoModal();
+      } else if (action === 'set-logo-type') {
+        tempLogoType = btn.getAttribute('data-val') || 'emoji';
+        showToast('已選擇類型：' + (tempLogoType === 'image' ? '圖片' : 'Emoji / 文字'));
+      } else if (action === 'set-logo-shape') {
+        tempLogoShape = btn.getAttribute('data-val') || 'circle';
+        showToast('已選擇外框形狀');
+      } else if (action === 'save-logo') {
+        state.brand.logo.type = tempLogoType;
+        state.brand.logo.shape = tempLogoShape;
+        state.brand.logo.emoji = document.getElementById('logo-emoji-input').value.trim() || '🍧';
+        state.brand.logo.image = document.getElementById('logo-url-input').value.trim();
+        saveState();
+        closeAllModals();
+        renderHeader();
+        showToast('Logo 已更新');
+      } else if (action === 'add-section') {
+        const sid = 'sec-' + Date.now().toString(36);
+        getActivePage().sections.push({
+          id: sid,
+          label: '自訂區塊',
+          layout: 'text-left',
+          align: 'left',
+          hidden: false,
+          showImage: true,
+          image: 'https://placehold.co/900x675/EAE1D5/5C4D42?text=New+Section',
+          imgFit: 'contain',
+          imgAspect: 'auto',
+          imgPos: 'center',
+          imgShape: 'lg',
+          elements: [
+            { id: 'el-h-' + Date.now().toString(36), type: 'heading', shape: 'none', text: { zh: '新區塊標題', en: 'New Section Heading', ja: '新しいセクション' } },
+            { id: 'el-t-' + Date.now().toString(36), type: 'text', shape: 'none', text: { zh: '點擊文字直接修改。若不需圖片可點圖片設定並移除。', en: 'Click text to edit.', ja: 'クリックして編集。' } }
+          ]
+        });
+        saveState();
+        renderPage();
+        showToast('已新增圖文區塊');
+      } else if (action === 'move-section') {
+        const page = getActivePage();
+        const sid = btn.getAttribute('data-sec-id');
+        const dir = parseInt(btn.getAttribute('data-dir'), 10);
+        const i = page.sections.findIndex(function (s) { return s.id === sid; });
+        const j = i + dir;
+        if (i >= 0 && j >= 0 && j < page.sections.length) {
+          const tmp = page.sections[i];
+          page.sections[i] = page.sections[j];
+          page.sections[j] = tmp;
+          saveState();
+          renderPage();
+        }
+      } else if (action === 'toggle-section-hidden') {
+        const sec = findSection(btn.getAttribute('data-sec-id'));
+        if (sec) {
+          sec.hidden = !sec.hidden;
+          saveState();
+          renderPage();
+        }
+      } else if (action === 'delete-section') {
+        const page = getActivePage();
+        const sid = btn.getAttribute('data-sec-id');
+        page.sections = page.sections.filter(function (s) { return s.id !== sid; });
+        saveState();
+        renderPage();
+        showToast('已刪除區塊');
+      } else if (action === 'restore-section-img') {
+        const sec = findSection(btn.getAttribute('data-sec-id'));
+        if (sec) {
+          sec.showImage = true;
+          if (!sec.image) sec.image = 'https://placehold.co/900x675/EAE1D5/5C4D42?text=Section+Image';
+          saveState();
+          renderPage();
+          showToast('已加回區塊圖片');
+        }
+      } else if (action === 'open-img-modal') {
+        openImgModal(btn.getAttribute('data-sec-id'), btn.getAttribute('data-el-id'));
+      } else if (action === 'use-preset-img') {
+        document.getElementById('img-url-input').value = btn.getAttribute('data-url') || '';
+      } else if (action === 'save-img-settings') {
+        if (!activeImgTarget) return;
+        const obj = activeImgTarget.elId ? findElement(activeImgTarget.secId, activeImgTarget.elId) : findSection(activeImgTarget.secId);
+        if (!obj) return;
+        const url = document.getElementById('img-url-input').value.trim();
+        if (url) obj.image = url;
+        obj.imgFit = document.getElementById('img-fit-select').value;
+        obj.imgAspect = document.getElementById('img-aspect-select').value;
+        obj.imgPos = document.getElementById('img-pos-select').value;
+        const nextShape = document.getElementById('img-shape-select').value;
+        if (activeImgTarget.elId) obj.shape = nextShape;
+        else {
+          obj.imgShape = nextShape;
+          obj.showImage = true;
+        }
+        saveState();
+        closeAllModals();
+        renderPage();
+        showToast('圖片設定已套用');
+      } else if (action === 'remove-section-img-from-modal') {
+        if (activeImgTarget && !activeImgTarget.elId) {
+          const sec = findSection(activeImgTarget.secId);
+          if (sec) {
+            sec.showImage = false;
+            saveState();
+            closeAllModals();
+            renderPage();
+            showToast('已移除圖片，改為單欄版面');
+          }
+        }
+      } else if (action === 'preview-lightbox-from-modal') {
+        const url = document.getElementById('img-url-input').value.trim();
+        if (url) {
+          closeAllModals();
+          openLightbox(url, '圖片預覽');
+        }
+      } else if (action === 'open-add-el') {
+        addElTargetSecId = btn.getAttribute('data-sec-id');
+        openModal('add-el-modal');
+      } else if (action === 'confirm-add-el') {
+        const sec = findSection(addElTargetSecId);
+        if (!sec) return;
+        const type = btn.getAttribute('data-type');
+        const eid = 'el-' + Date.now().toString(36);
+        if (type === 'badge') sec.elements.push({ id: eid, type: 'badge', shape: 'circle', text: { zh: '小標籤', en: 'Tag', ja: 'タグ' } });
+        else if (type === 'heading') sec.elements.push({ id: eid, type: 'heading', shape: 'none', text: { zh: '新標題', en: 'New Heading', ja: '新しい見出し' } });
+        else if (type === 'text') sec.elements.push({ id: eid, type: 'text', shape: 'none', text: { zh: '新內文段落。', en: 'New text.', ja: '新しいテキスト。' } });
+        else if (type === 'button') sec.elements.push({ id: eid, type: 'button', shape: 'circle', href: '#', openInNewTab: false, inline: false, text: { zh: '新按鈕', en: 'Button', ja: 'ボタン' } });
+        else if (type === 'image') sec.elements.push({ id: eid, type: 'image', shape: 'lg', image: 'https://placehold.co/800x600/EAE1D5/5C4D42?text=New+Image', imgFit: 'contain', imgAspect: 'auto', imgPos: 'center' });
+        saveState();
+        closeAllModals();
+        renderPage();
+        showToast('已新增格子');
+      } else if (action === 'move-el') {
+        const sec = findSection(btn.getAttribute('data-sec-id'));
+        if (!sec) return;
+        const eid = btn.getAttribute('data-el-id');
+        const dir = parseInt(btn.getAttribute('data-dir'), 10);
+        const i = sec.elements.findIndex(function (x) { return x.id === eid; });
+        const j = i + dir;
+        if (i >= 0 && j >= 0 && j < sec.elements.length) {
+          const tmp = sec.elements[i];
+          sec.elements[i] = sec.elements[j];
+          sec.elements[j] = tmp;
+          saveState();
+          renderPage();
+        }
+      } else if (action === 'delete-el') {
+        const sec = findSection(btn.getAttribute('data-sec-id'));
+        if (!sec) return;
+        const eid = btn.getAttribute('data-el-id');
+        sec.elements = sec.elements.filter(function (x) { return x.id !== eid; });
+        saveState();
+        renderPage();
+        showToast('已刪除格子');
+      } else if (action === 'cycle-el-shape') {
+        const el = findElement(btn.getAttribute('data-sec-id'), btn.getAttribute('data-el-id'));
+        if (!el) return;
+        const order = ['lg', 'circle', 'md', 'none'];
+        el.shape = order[(order.indexOf(el.shape || 'lg') + 1) % order.length];
+        saveState();
+        renderPage();
+      } else if (action === 'toggle-btn-inline') {
+        const el = findElement(btn.getAttribute('data-sec-id'), btn.getAttribute('data-el-id'));
+        if (!el) return;
+        el.inline = !el.inline;
+        saveState();
+        renderPage();
+        showToast(el.inline ? '已設為與相鄰按鈕並排' : '已改為單獨一行');
+      } else if (action === 'open-link-modal') {
+        openLinkModal(btn.getAttribute('data-sec-id'), btn.getAttribute('data-el-id'));
+      } else if (action === 'pick-link-value') {
+        document.getElementById('link-href-input').value = btn.getAttribute('data-val') || '';
+        document.getElementById('link-newtab-input').checked = btn.getAttribute('data-newtab') === '1';
+      } else if (action === 'save-link') {
+        if (!activeLinkTarget) return;
+        const el = findElement(activeLinkTarget.secId, activeLinkTarget.elId);
+        if (!el) return;
+        el.text[state.lang] = document.getElementById('link-text-input').value;
+        el.href = document.getElementById('link-href-input').value.trim();
+        el.openInNewTab = document.getElementById('link-newtab-input').checked;
+        el.inline = document.getElementById('link-inline-input').checked;
+        saveState();
+        closeAllModals();
+        renderPage();
+        showToast('按鈕與連結設定已儲存');
+      } else if (action === 'open-anchor-modal') {
+        activeAnchorSecId = btn.getAttribute('data-sec-id');
+        document.getElementById('anchor-id-input').value = activeAnchorSecId || '';
+        openModal('anchor-modal');
+      } else if (action === 'save-anchor') {
+        const sec = findSection(activeAnchorSecId);
+        if (!sec) return;
+        const cleaned = document.getElementById('anchor-id-input').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (!cleaned) {
+          showToast('請輸入有效的英文或數字 ID');
+          return;
+        }
+        sec.id = cleaned;
+        saveState();
+        closeAllModals();
+        renderPage();
+        showToast('已更新錨點為 #' + cleaned);
+      } else if (action === 'navigate-btn') {
+        const href = btn.getAttribute('data-href') || '';
+        const newTab = btn.getAttribute('data-newtab') === '1';
+        if (href.startsWith('page:')) {
+          const targetPageId = href.slice(5);
+          if (state.pages.some(function (p) { return p.id === targetPageId; })) {
+            state.activePageId = targetPageId;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } else if (href.startsWith('#')) {
+          const target = document.getElementById(href.slice(1));
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        } else if (href) {
+          if (newTab) window.open(href, '_blank', 'noopener,noreferrer');
+          else window.location.href = href;
+        }
+      } else if (action === 'open-reset-modal') {
+        openModal('reset-modal');
+      } else if (action === 'confirm-reset') {
+        state = clone(DEFAULT_STATE);
+        saveState();
+        closeAllModals();
+        renderAll();
+        showToast('已重設為預設內容');
+      } else if (action === 'close-lightbox') {
+        closeLightbox();
+      } else if (action === 'close-lightbox-backdrop') {
+        if (e.target.id === 'lightbox-stage') closeLightbox();
+      } else if (action === 'lightbox-zoom-in') {
+        setLightboxZoom(lightboxScale + 0.25);
+      } else if (action === 'lightbox-zoom-out') {
+        setLightboxZoom(lightboxScale - 0.25);
+      } else if (action === 'lightbox-zoom-reset') {
+        setLightboxZoom(1);
+      } else if (action === 'lightbox-download') {
+        downloadLightboxImage();
+      } else if (action === 'export-production') {
+        exportHtml(true);
+      } else if (action === 'export-editor') {
+        exportHtml(false);
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      const target = e.target;
+      if (target.getAttribute('data-action') === 'change-layout') {
+        const sec = findSection(target.getAttribute('data-sec-id'));
+        if (sec) {
+          sec.layout = target.value;
+          saveState();
+          renderPage();
+        }
+      } else if (target.getAttribute('data-action') === 'change-align') {
+        const sec = findSection(target.getAttribute('data-sec-id'));
+        if (sec) {
+          sec.align = target.value;
+          saveState();
+          renderPage();
+        }
+      } else if (target.id === 'img-file-input' && target.files && target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          document.getElementById('img-url-input').value = ev.target.result;
+          showToast('圖片已載入，按「套用設定」生效');
+        };
+        reader.readAsDataURL(target.files[0]);
+      } else if (target.id === 'logo-file-input' && target.files && target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          document.getElementById('logo-url-input').value = ev.target.result;
+          tempLogoType = 'image';
+          showToast('Logo 已載入，按「儲存 Logo」生效');
+        };
+        reader.readAsDataURL(target.files[0]);
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (!isEditing) return;
+      const target = e.target;
+      const field = target.getAttribute('data-edit-field');
+      if (!field) return;
+      if (field === 'brand-name') {
+        state.brand.name[state.lang] = target.textContent;
+        saveState();
+      } else if (field === 'brand-sub') {
+        state.brand.sub[state.lang] = target.textContent;
+        saveState();
+      } else if (field === 'element-text') {
+        const el = findElement(target.getAttribute('data-sec-id'), target.getAttribute('data-el-id'));
+        if (el && el.text) {
+          el.text[state.lang] = target.innerText;
+          saveState();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const lb = document.getElementById('imageLightbox');
+        if (lb && !lb.classList.contains('hidden')) {
+          closeLightbox();
+          return;
+        }
+        closeAllModals();
+        closeDrawer();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', function () {
+      if (isProduction) isEditing = false;
+      renderAll();
+    });
+  </script>
+</body>
+</html>
